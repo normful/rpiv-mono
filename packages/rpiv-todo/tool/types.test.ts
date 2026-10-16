@@ -20,6 +20,6 @@ describe("TodoParamsSchema string enums", () => {
 			expect(json).not.toHaveProperty("anyOf");
 			expect(json).not.toHaveProperty("const");
 		}
-		expect(JSON.parse(JSON.stringify(status)).description).toMatch(/^Set this task's status/);
+		expect(JSON.parse(JSON.stringify(status)).description).toBe("Set with update; filters with list");
 	});
 });

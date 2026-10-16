@@ -71,7 +71,11 @@ describe("registerTodoTool — registration shape", () => {
 	it("describes the required `action` discriminator", () => {
 		const { tool } = setup();
 		const schema = tool.parameters as { properties?: Record<string, { description?: string }> };
-		expect(schema.properties?.action?.description).toMatch(/^Required in every call/);
+		const description = schema.properties?.action?.description ?? "";
+		expect(description).toMatch(/^Required always\./);
+		for (const action of ["create", "update", "list", "get", "delete", "clear"]) {
+			expect(description).toContain(action);
+		}
 	});
 });
 
