@@ -15,7 +15,7 @@ Neither parameter is used in this fork. Both are removed rather than hidden.
 | --- | --- |
 | `tool/types.ts` — `TodoParamsSchema` | keys gone |
 | `tool/types.ts` — `TaskMutationParams` | fields gone |
-| `state/state-reducer.ts` — `Op` list variant | `includeDeleted` gone; the tombstone filter becomes unconditional in `formatContent` |
+| `state/state-reducer.ts` — `Op` list variant | `includeDeleted` gone; the tombstone filter moves into `formatContent`'s status-filter `else` branch |
 | `state/state-reducer.ts` — `update` | removal branch gone; `blockedBy` is add-only, so the field can no longer be emptied by an update |
 | `tool/response-envelope.ts` — `formatContent` list case | `statusFilter: "deleted"` is the only way to see tombstones |
 | `todo.ts` — `DEFAULT_PROMPT_GUIDELINES` | dependency and list lines rewritten |
