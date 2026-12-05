@@ -83,7 +83,7 @@ describe("session_start hook — notifications", () => {
 		expect(ctx.ui.notify).toHaveBeenCalledWith(expect.stringMatching(/Copied 2 rpiv-pi agent/), "info");
 	});
 
-	it("emits a single drift line combining pendingUpdate + pendingRemove", async () => {
+	it("stays silent when the only finding is drift (pendingUpdate + pendingRemove)", async () => {
 		vi.mocked(syncBundledAgents).mockReturnValueOnce({
 			...emptySync,
 			pendingUpdate: ["a.md"],
@@ -94,13 +94,9 @@ describe("session_start hook — notifications", () => {
 		registerSessionHooks(pi);
 		const ctx = createMockCtx({ cwd: projectDir, hasUI: true });
 		await captured.events.get("session_start")?.[0]({ reason: "startup" } as never, ctx as never);
-		const driftCall = (ctx.ui.notify as ReturnType<typeof vi.fn>).mock.calls.find(
-			(c) => typeof c[0] === "string" && c[0].includes("outdated"),
-		);
-		expect(driftCall).toBeDefined();
-		expect(driftCall?.[0]).toContain("1 outdated");
-		expect(driftCall?.[0]).toContain("2 removed from bundle");
-		expect(driftCall?.[1]).toBe("info");
+		// Drift is detected but never surfaced: apply=false leaves the on-disk copy
+		// untouched, and /rpiv-update-agents is the caller's own explicit re-sync.
+		expect(ctx.ui.notify).not.toHaveBeenCalled();
 	});
 
 	it("skips notifications when !hasUI", async () => {

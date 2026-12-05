@@ -19,7 +19,6 @@ import {
 	summarizeCleanupSkips,
 	syncBundledAgents,
 } from "./agents.ts";
-import { renderBanner } from "./banner.ts";
 import { FLAG_DEBUG, MSG_TYPE_GIT_CONTEXT, MSG_TYPE_POST_COMPACT_CONTEXT } from "./constants.ts";
 import {
 	clearGitContextCache,
@@ -34,10 +33,10 @@ import { PIPELINE_POINTER } from "./pipeline-pointer.ts";
 import { isStaleCtxError } from "./utils.ts";
 
 /**
- * Module-local latch for the startup-maintenance block (per-cwd agent cleanup,
- * bundled-agent sync, and the banner). Pi fires `session_start` for every
+ * Module-local latch for the startup-maintenance block (per-cwd agent cleanup
+ * and bundled-agent sync). Pi fires `session_start` for every
  * session including programmatic spawns (workflow stages, batch ops), but this
- * work must run ONCE per process load, not per fire: the banner would otherwise
+ * work must run ONCE per process load, not per fire: the notices would otherwise
  * reprint on every `/wf` stage, and `syncBundledAgents` targets the global
  * `~/.pi/agent/agents/` dir whose source can't change mid-process (upgrades need
  * a restart or `/reload`) — so re-running just recomputes identical hashes.
@@ -62,12 +61,6 @@ export function __resetSessionHooksAnnounced(): void {
 
 const msgAgentsAdded = (n: number) => `Copied ${n} rpiv-pi agent(s) to ~/.pi/agent/agents/`;
 const msgAgentsHealed = (parts: string[]) => `Synced bundled agent(s): ${parts.join(", ")}.`;
-const msgAgentsDrift = (parts: string[]) =>
-	renderBanner("rpiv-pi: bundled agents need attention", [
-		...parts.map((p) => `• ${p}`),
-		"",
-		"Run /rpiv-update-agents to sync.",
-	]);
 const msgAgentsErrors = (n: number) => `Agent sync reported ${n} error(s). Run /rpiv-update-agents for details.`;
 type UI = { notify: (msg: string, sev: "info" | "warning" | "error") => void };
 
@@ -230,12 +223,6 @@ function notifyAgentSyncDrift(ui: UI, result: SyncResult): void {
 	if (result.removed.length > 0) healed.push(`${result.removed.length} removed`);
 	if (healed.length > 0) {
 		ui.notify(msgAgentsHealed(healed), "info");
-	}
-	const drift: string[] = [];
-	if (result.pendingUpdate.length > 0) drift.push(`${result.pendingUpdate.length} outdated`);
-	if (result.pendingRemove.length > 0) drift.push(`${result.pendingRemove.length} removed from bundle`);
-	if (drift.length > 0) {
-		ui.notify(`\n${msgAgentsDrift(drift)}`, "info");
 	}
 	if (result.errors.length > 0) {
 		ui.notify(msgAgentsErrors(result.errors.length), "warning");
