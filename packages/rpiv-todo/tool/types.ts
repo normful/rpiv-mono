@@ -95,7 +95,6 @@ export interface TaskMutationParams {
 	status?: TaskStatus;
 	blockedBy?: number[];
 	addBlockedBy?: number[];
-	removeBlockedBy?: number[];
 	owner?: string;
 	metadata?: Record<string, unknown>;
 	id?: number;
@@ -154,7 +153,6 @@ export const TodoParamsSchema = Type.Object({
 	),
 	blockedBy: Type.Optional(Type.Array(Type.Number())),
 	addBlockedBy: Type.Optional(Type.Array(Type.Number())),
-	removeBlockedBy: Type.Optional(Type.Array(Type.Number())),
 	owner: Type.Optional(Type.String()),
 	metadata: Type.Optional(
 		Type.Record(Type.String(), Type.Unknown(), {

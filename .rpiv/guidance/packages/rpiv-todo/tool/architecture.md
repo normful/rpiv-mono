@@ -61,7 +61,7 @@ export interface TaskDetails {
 ## Types Surface
 - `TaskAction = "create" | "update" | "list" | "get" | "delete" | "clear"`
 - `TaskStatus = "pending" | "in_progress" | "completed" | "deleted"`
-- `TodoParamsSchema` enumerates the action via `StringEnum`, plus optional `subject/description/activeForm/status/blockedBy/addBlockedBy/removeBlockedBy/owner/metadata/id/tasks` — `description` is LLM-facing prompt copy and is omitted wherever the parameter name already carries the meaning (only `action`'s list of action names, requiredness, `status`'s update/list dual role, `tasks[]`'s one-of with `subject`, and `metadata`'s null rule keep one). `tasks[]` is batch create, one-of with `subject`; each item requires `subject` and carries its own create fields
+- `TodoParamsSchema` enumerates the action via `StringEnum`, plus optional `subject/description/activeForm/status/blockedBy/addBlockedBy/owner/metadata/id/tasks` — `description` is LLM-facing prompt copy and is omitted wherever the parameter name already carries the meaning (only `action`'s list of action names, requiredness, `status`'s update/list dual role, `tasks[]`'s one-of with `subject`, and `metadata`'s null rule keep one). `tasks[]` is batch create, one-of with `subject`; each item requires `subject` and carries its own create fields
 
 ## Symmetry with `rpiv-ask-user-question/tool/`
 Both packages share the `{ content: [{ type:"text", text }], details }` envelope contract and the TypeBox-params + types split. **Divergence**: todo is leaner (schema + envelope + argument decoding) because state lives in `../state/`; AUQ's tool layer adds `format-answer.ts` and `validate-questionnaire.ts` because its surface is richer.

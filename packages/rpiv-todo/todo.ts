@@ -60,7 +60,7 @@ export const DEFAULT_PROMPT_GUIDELINES: string[] = [
 	"Mark a task in_progress before starting it and completed the moment it is done — never batch completions, and keep at most one task in_progress at a time. Never mark completed while tests fail, work is partial, or errors are unresolved — add a task for the blocker instead.",
 	"Status: pending → in_progress → completed, plus deleted as a tombstone. Pass activeForm (present-continuous, e.g. 'writing tests') when setting in_progress.",
 	'Change status with update + id + status: {"action":"update","id":3,"status":"completed"}. An update with no mutable field is rejected.',
-	"Dependencies: blockedBy on create, addBlockedBy / removeBlockedBy on update (additive — do not resend the full array). Cycles are rejected.",
+	"Dependencies: blockedBy on create, addBlockedBy on update (additive — do not resend the full array). Cycles are rejected.",
 	"Batch: create takes tasks: [{subject}, …] with no subject; items cannot blockedBy each other — create the prerequisite first.",
 	"list hides deleted tasks; status: deleted surfaces them, any other status narrows the list.",
 	"Subject: short and imperative (e.g. 'Research existing tool'); description: long-form detail.",

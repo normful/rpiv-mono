@@ -41,7 +41,6 @@ todo({
 
   // update-only
   addBlockedBy?: number[],            // additive merge into blockedBy
-  removeBlockedBy?: number[],         // additive removal from blockedBy
 
   // update / get / delete
   id?: number,
@@ -63,8 +62,7 @@ the call commits. Create the prerequisite first, then the dependent with
 
 `update` merges `metadata` key by key into the existing record; passing `null`
 for a key removes it, and emptying the record drops the field entirely.
-`addBlockedBy` and `removeBlockedBy` are additive — do not resend the whole
-array.
+`addBlockedBy` is additive — do not resend the whole array.
 
 ## Status transitions
 
@@ -165,7 +163,7 @@ that it was a no-op instead of a fresh `Updated #N`.
 | `blockedBy: #N is another item in this batch; create the prerequisite first, then the dependent with blockedBy` | A `tasks[]` item naming a sibling that this call would assign. |
 | `id required for update` / `get` / `delete` | `id` omitted. |
 | `#N not found` | No task with that id. |
-| `update requires at least one mutable field: subject, description, activeForm, status, owner, metadata, addBlockedBy, or removeBlockedBy` | `update` with only an `id`. |
+| `update requires at least one mutable field: subject, description, activeForm, status, owner, metadata, or addBlockedBy` | `update` with only an `id`. |
 | `illegal transition completed → in_progress` | Target status not reachable from the current one. |
 | `cannot block #N on itself` | `addBlockedBy` includes the task's own id. |
 | `addBlockedBy: #N not found` / `is deleted` | Unknown or tombstoned dependency. |

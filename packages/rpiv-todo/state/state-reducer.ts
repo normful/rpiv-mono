@@ -200,12 +200,11 @@ export function applyTaskMutation(state: TaskState, action: TaskAction, params: 
 				params.status !== undefined ||
 				params.owner !== undefined ||
 				params.metadata !== undefined ||
-				(params.addBlockedBy && params.addBlockedBy.length > 0) ||
-				(params.removeBlockedBy && params.removeBlockedBy.length > 0);
+				(params.addBlockedBy && params.addBlockedBy.length > 0);
 			if (!hasMutation)
 				return errorResult(
 					state,
-					"update requires at least one mutable field: subject, description, activeForm, status, owner, metadata, addBlockedBy, or removeBlockedBy",
+					"update requires at least one mutable field: subject, description, activeForm, status, owner, metadata, or addBlockedBy",
 				);
 
 			let newStatus = current.status;
@@ -216,11 +215,7 @@ export function applyTaskMutation(state: TaskState, action: TaskAction, params: 
 				newStatus = params.status;
 			}
 
-			let newBlockedBy = current.blockedBy ? [...current.blockedBy] : [];
-			if (params.removeBlockedBy?.length) {
-				const toRemove = new Set(params.removeBlockedBy);
-				newBlockedBy = newBlockedBy.filter((dep) => !toRemove.has(dep));
-			}
+			const newBlockedBy = current.blockedBy ? [...current.blockedBy] : [];
 			if (params.addBlockedBy?.length) {
 				for (const dep of params.addBlockedBy) {
 					if (dep === current.id) return errorResult(state, `cannot block #${current.id} on itself`);
@@ -250,7 +245,6 @@ export function applyTaskMutation(state: TaskState, action: TaskAction, params: 
 			if (params.activeForm !== undefined) updated.activeForm = params.activeForm;
 			if (params.owner !== undefined) updated.owner = params.owner;
 			if (newBlockedBy.length) updated.blockedBy = newBlockedBy;
-			else delete updated.blockedBy;
 			if (newMetadata === undefined) delete updated.metadata;
 			else updated.metadata = newMetadata;
 

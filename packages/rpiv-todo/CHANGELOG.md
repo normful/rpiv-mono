@@ -9,6 +9,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Removed
 
+- **`removeBlockedBy` is gone; `blockedBy` is add-only on `update`.** A dependency edge can be added but not detached. `blockedBy` on create and `addBlockedBy` on update are unchanged.
 - **`includeDeleted` is gone; `list` with `status: "deleted"` surfaces tombstones.** One parameter fewer for the model, and the existing `status` filter already names the same thing. `list` still hides tombstones by default.
 
 ### Changed

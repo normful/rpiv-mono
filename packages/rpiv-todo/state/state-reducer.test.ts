@@ -165,7 +165,7 @@ describe("applyTaskMutation — update", () => {
 		expect(result.op).toEqual({
 			kind: "error",
 			message:
-				"update requires at least one mutable field: subject, description, activeForm, status, owner, metadata, addBlockedBy, or removeBlockedBy",
+				"update requires at least one mutable field: subject, description, activeForm, status, owner, metadata, or addBlockedBy",
 		});
 	});
 
@@ -212,17 +212,6 @@ describe("applyTaskMutation — update", () => {
 		expect(result.state.tasks[0].blockedBy).toEqual([2]);
 	});
 
-	it("flags swapping one dependency for another (same length) as changed:true", () => {
-		const state = stateWith(
-			task({ id: 1, subject: "a", blockedBy: [2] }),
-			task({ id: 2, subject: "b" }),
-			task({ id: 3, subject: "c" }),
-		);
-		const result = applyTaskMutation(state, "update", { id: 1, removeBlockedBy: [2], addBlockedBy: [3] });
-		expect(result.op).toEqual({ kind: "update", id: 1, fromStatus: "pending", toStatus: "pending", changed: true });
-		expect(result.state.tasks[0].blockedBy).toEqual([3]);
-	});
-
 	it("rejects self-block via addBlockedBy", () => {
 		const state = stateWith(task({ id: 1, subject: "x" }));
 		const result = applyTaskMutation(state, "update", { id: 1, addBlockedBy: [1] });
@@ -236,13 +225,6 @@ describe("applyTaskMutation — update", () => {
 			kind: "error",
 			message: "addBlockedBy would create a cycle in the blockedBy graph",
 		});
-	});
-
-	it("drops blockedBy field when merged set becomes empty", () => {
-		const state = stateWith(task({ id: 1, subject: "a", blockedBy: [2] }), task({ id: 2, subject: "b" }));
-		const result = applyTaskMutation(state, "update", { id: 1, removeBlockedBy: [2] });
-		const updated = result.state.tasks[0];
-		expect("blockedBy" in updated).toBe(false);
 	});
 
 	it("drops metadata key when value is null", () => {
