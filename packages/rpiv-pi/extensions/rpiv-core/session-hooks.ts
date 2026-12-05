@@ -30,8 +30,7 @@ import {
 } from "./git-context.ts";
 import { clearInjectionState, handleToolCallGuidance, injectRootGuidance, takeRootGuidance } from "./guidance.ts";
 import { readLoadedSiblingSources } from "./loaded-siblings.ts";
-import { findMissingSiblings, type LoadedSiblingSources } from "./package-checks.ts";
-import { injectPipelinePointer, PIPELINE_POINTER } from "./pipeline-pointer.ts";
+import { PIPELINE_POINTER } from "./pipeline-pointer.ts";
 import { isStaleCtxError } from "./utils.ts";
 
 /**
@@ -70,13 +69,6 @@ const msgAgentsDrift = (parts: string[]) =>
 		"Run /rpiv-update-agents to sync.",
 	]);
 const msgAgentsErrors = (n: number) => `Agent sync reported ${n} error(s). Run /rpiv-update-agents for details.`;
-const msgMissingSiblings = (pkgs: string[]) =>
-	renderBanner(`rpiv-pi: ${pkgs.length} sibling extension${pkgs.length === 1 ? "" : "s"} missing`, [
-		...pkgs.map((p) => `• ${p}`),
-		"",
-		"Run /rpiv-setup to install them.",
-	]);
-
 type UI = { notify: (msg: string, sev: "info" | "warning" | "error") => void };
 
 // ---------------------------------------------------------------------------
@@ -129,7 +121,6 @@ async function onSessionStart(
 	postCompactSessions.delete(ctx.sessionManager);
 	resetInjectionState();
 	injectRootGuidance(ctx.cwd, pi);
-	injectPipelinePointer(pi);
 	await injectGitContext(pi, (msg) => sendGitContextMessage(pi, msg));
 
 	// Injections above run every fire (each stage needs its own guidance + git
@@ -139,17 +130,16 @@ async function onSessionStart(
 	startupMaintenanceDone = true;
 
 	// One loaded-siblings snapshot for the whole maintenance pass (#216): every
-	// extension has registered by session_start, and cleanup, sync and the banner
-	// must agree on which siblings are present.
+	// extension has registered by session_start, and cleanup and sync must
+	// agree on which siblings are present.
 	const loaded = readLoadedSiblingSources(pi);
 	const cleanup = cleanupPerCwdAgents(ctx.cwd, loaded);
 	const agents = syncBundledAgents(false, loaded);
-	// Banner only when a UI is bound; the filesystem work above runs regardless,
-	// so a headless first session still installs agents.
+	// Notifications only when a UI is bound; the filesystem work above runs
+	// regardless, so a headless first session still installs agents.
 	if (ctx.hasUI) {
 		notifyCleanup(ctx.ui, cleanup);
 		notifyAgentSyncDrift(ctx.ui, agents);
-		warnMissingSiblings(ctx.ui, loaded);
 	}
 }
 
@@ -265,14 +255,4 @@ function notifyCleanup(ui: UI, result: CleanupResult): void {
 	if (result.errors.length > 0) {
 		ui.notify(`Agent cleanup reported ${result.errors.length} error(s)`, "warning");
 	}
-}
-
-function warnMissingSiblings(ui: UI, loaded: LoadedSiblingSources): void {
-	// Optional siblings are left out — rpiv-pi works without them (#167).
-	const missing = findMissingSiblings(loaded).filter((s) => !s.optional);
-	if (missing.length === 0) return;
-	// Leading newline so Pi's "Warning: " severity prefix sits on its own
-	// line; every box row then gets Pi's 1-space continuation indent
-	// uniformly and the border stays aligned.
-	ui.notify(`\n${msgMissingSiblings(missing.map((m) => m.pkg.replace(/^npm:/, "")))}`, "warning");
 }

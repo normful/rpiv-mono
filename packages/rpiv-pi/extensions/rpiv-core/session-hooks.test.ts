@@ -103,57 +103,6 @@ describe("session_start hook — notifications", () => {
 		expect(driftCall?.[1]).toBe("info");
 	});
 
-	it("warns about missing siblings with npm: prefix stripped", async () => {
-		vi.mocked(syncBundledAgents).mockReturnValueOnce(emptySync);
-		vi.mocked(findMissingSiblings).mockReturnValueOnce([
-			{ pkg: "npm:@juicesharp/rpiv-advisor", matches: /./, provides: "x" },
-			{ pkg: "npm:@juicesharp/rpiv-args", matches: /./, provides: "y" },
-		] as never);
-		const { pi, captured } = createMockPi({ exec: stubGitExec({}) as never });
-		registerSessionHooks(pi);
-		const ctx = createMockCtx({ cwd: projectDir, hasUI: true });
-		await captured.events.get("session_start")?.[0]({ reason: "startup" } as never, ctx as never);
-		const warnCall = (ctx.ui.notify as ReturnType<typeof vi.fn>).mock.calls.find((c) => c[1] === "warning");
-		expect(warnCall).toBeDefined();
-		expect((warnCall![0] as string).startsWith("\n")).toBe(true);
-		expect(warnCall?.[0]).toContain("rpiv-pi: 2 sibling extensions missing");
-		expect(warnCall?.[0]).toContain("@juicesharp/rpiv-advisor");
-		expect(warnCall?.[0]).toContain("@juicesharp/rpiv-args");
-		expect(warnCall?.[0]).toContain("Run /rpiv-setup to install them.");
-		expect(warnCall?.[0]).toContain("╭");
-		expect(warnCall?.[0]).toContain("╯");
-		expect(warnCall?.[0]).not.toContain("npm:");
-	});
-
-	it("leaves optional siblings out of the missing-siblings banner (#167)", async () => {
-		vi.mocked(syncBundledAgents).mockReturnValueOnce(emptySync);
-		vi.mocked(findMissingSiblings).mockReturnValueOnce([
-			{ pkg: "npm:@juicesharp/rpiv-advisor", matches: /./, provides: "x", optional: true },
-			{ pkg: "npm:@juicesharp/rpiv-args", matches: /./, provides: "y" },
-		] as never);
-		const { pi, captured } = createMockPi({ exec: stubGitExec({}) as never });
-		registerSessionHooks(pi);
-		const ctx = createMockCtx({ cwd: projectDir, hasUI: true });
-		await captured.events.get("session_start")?.[0]({ reason: "startup" } as never, ctx as never);
-		const warnCall = (ctx.ui.notify as ReturnType<typeof vi.fn>).mock.calls.find((c) => c[1] === "warning");
-		expect(warnCall?.[0]).toContain("rpiv-pi: 1 sibling extension missing");
-		expect(warnCall?.[0]).toContain("@juicesharp/rpiv-args");
-		expect(warnCall?.[0]).not.toContain("rpiv-advisor");
-	});
-
-	it("shows no banner when only optional siblings are missing (#167)", async () => {
-		vi.mocked(syncBundledAgents).mockReturnValueOnce(emptySync);
-		vi.mocked(findMissingSiblings).mockReturnValueOnce([
-			{ pkg: "npm:@juicesharp/rpiv-advisor", matches: /./, provides: "x", optional: true },
-		] as never);
-		const { pi, captured } = createMockPi({ exec: stubGitExec({}) as never });
-		registerSessionHooks(pi);
-		const ctx = createMockCtx({ cwd: projectDir, hasUI: true });
-		await captured.events.get("session_start")?.[0]({ reason: "startup" } as never, ctx as never);
-		const warnCalls = (ctx.ui.notify as ReturnType<typeof vi.fn>).mock.calls.filter((c) => c[1] === "warning");
-		expect(warnCalls).toHaveLength(0);
-	});
-
 	it("skips notifications when !hasUI", async () => {
 		vi.mocked(syncBundledAgents).mockReturnValueOnce({ ...emptySync, added: ["a.md"] });
 		vi.mocked(findMissingSiblings).mockReturnValueOnce([
@@ -269,7 +218,7 @@ describe("session_start hook — startup-maintenance-once latch", () => {
 	// Replaces the older cross-package coupling to rpiv-workflow's child-session
 	// Symbol.
 
-	it("first session_start fires the cleanup/agent-sync/missing-siblings notifies", async () => {
+	it("first session_start fires the cleanup and agent-sync notifies", async () => {
 		vi.mocked(syncBundledAgents).mockReturnValueOnce({
 			...emptySync,
 			added: ["a.md"],
@@ -389,42 +338,6 @@ describe("G0: session_start → real syncBundledAgents → notifyAgentSyncDrift"
 			(c) => typeof c[0] === "string" && /Copied|Synced bundled|outdated|removed from bundle/.test(c[0]),
 		);
 		expect(noisyCalls.length).toBe(0);
-	});
-});
-
-describe("pipeline-pointer injection", () => {
-	const pointerCalls = (pi: { sendMessage: unknown }) =>
-		(pi.sendMessage as ReturnType<typeof vi.fn>).mock.calls.filter(
-			([msg]) => (msg as { customType?: string }).customType === "rpiv-pipeline-index",
-		).length;
-
-	it("session_start injects the pipeline pointer", async () => {
-		const { pi, captured } = createMockPi({ exec: stubGitExec({}) as never });
-		registerSessionHooks(pi);
-		await captured.events.get("session_start")?.[0](
-			{ reason: "startup" } as never,
-			createMockCtx({ cwd: projectDir, hasUI: false }) as never,
-		);
-		expect(pointerCalls(pi)).toBe(1);
-	});
-
-	it("session_compact queues no pointer turn; the next user turn receives it once", async () => {
-		const { pi, captured } = createMockPi({ exec: stubGitExec({}) as never });
-		registerSessionHooks(pi);
-		const ctx = createMockCtx({ cwd: projectDir, hasUI: false });
-		await captured.events.get("session_start")?.[0]({ reason: "startup" } as never, ctx as never);
-		const sendsBeforeCompact = (pi.sendMessage as ReturnType<typeof vi.fn>).mock.calls.length;
-
-		await captured.events.get("session_compact")?.[0]({ reason: "overflow", willRetry: true } as never, ctx as never);
-		expect((pi.sendMessage as ReturnType<typeof vi.fn>).mock.calls.length).toBe(sendsBeforeCompact);
-		expect(pointerCalls(pi)).toBe(1);
-
-		const result = (await captured.events.get("before_agent_start")?.[0](
-			{ prompt: "continue" } as never,
-			ctx as never,
-		)) as { message: { customType: string; content: string } } | undefined;
-		expect(result?.message.customType).toBe("rpiv-post-compact-context");
-		expect(result?.message.content).toContain("rpiv pipeline index");
 	});
 });
 
