@@ -66,8 +66,8 @@ export function formatContent(op: Op, state: TaskState): string {
 			return `Cleared ${op.count} tasks`;
 		case "list": {
 			let view = state.tasks;
-			if (!op.includeDeleted) view = view.filter((t) => t.status !== "deleted");
 			if (op.statusFilter) view = view.filter((t) => t.status === op.statusFilter);
+			else view = view.filter((t) => t.status !== "deleted");
 			return view.length === 0 ? "No tasks" : view.map(formatListLine).join("\n");
 		}
 		case "get":

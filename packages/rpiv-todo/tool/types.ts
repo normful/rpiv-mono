@@ -99,7 +99,6 @@ export interface TaskMutationParams {
 	owner?: string;
 	metadata?: Record<string, unknown>;
 	id?: number;
-	includeDeleted?: boolean;
 	/** Batch create items. One-of with `subject` on `create`. */
 	tasks?: CreateTaskInput[];
 }
@@ -167,7 +166,6 @@ export const TodoParamsSchema = Type.Object({
 			description: "Required for update, get, delete",
 		}),
 	),
-	includeDeleted: Type.Optional(Type.Boolean()),
 	tasks: Type.Optional(
 		Type.Array(CreateTaskInputSchema, {
 			description: "Batch create; one-of with subject",

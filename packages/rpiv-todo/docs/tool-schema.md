@@ -49,8 +49,6 @@ todo({
   // update (sets this task's status) or list (filters by status)
   status?: "pending" | "in_progress" | "completed" | "deleted",
 
-  // list-only
-  includeDeleted?: boolean,           // default false — hides tombstones
 })
 ```
 
@@ -79,7 +77,7 @@ array.
 
 A transition to the current status is always accepted and reported as a no-op.
 `delete` keeps the task as a tombstone so historic `blockedBy` references still
-resolve; tombstones are hidden from `list` unless you pass `includeDeleted: true`.
+resolve; tombstones are hidden from `list` unless you filter with `status: "deleted"`.
 
 ## Dependencies
 

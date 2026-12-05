@@ -269,13 +269,13 @@ describe("applyTaskMutation — update", () => {
 });
 
 describe("applyTaskMutation — list/get/delete/clear", () => {
-	it("list emits Op with includeDeleted flag and optional statusFilter", () => {
+	it("list emits Op with optional statusFilter", () => {
 		const state = stateWith(
 			task({ id: 1, subject: "a", status: "pending" }),
 			task({ id: 2, subject: "b", status: "deleted" }),
 		);
-		const result = applyTaskMutation(state, "list", { includeDeleted: true, status: "deleted" });
-		expect(result.op).toEqual({ kind: "list", includeDeleted: true, statusFilter: "deleted" });
+		const result = applyTaskMutation(state, "list", { status: "deleted" });
+		expect(result.op).toEqual({ kind: "list", statusFilter: "deleted" });
 		expect(result.state).toBe(state);
 	});
 

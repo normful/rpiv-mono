@@ -7,6 +7,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Removed
+
+- **`includeDeleted` is gone; `list` with `status: "deleted"` surfaces tombstones.** One parameter fewer for the model, and the existing `status` filter already names the same thing. `list` still hides tombstones by default.
+
 ### Changed
 
 - **Leaner prompt copy.** The `todo` tool's description, the built-in prompt guidelines, and the parameter-schema descriptions are much shorter — the schema descriptions that only restated the parameter name are gone, and `action` carries just the action names. Hints a name cannot carry (requiredness, `status`'s update/list dual role, `tasks[]`'s one-of with `subject`, `metadata`'s null-deletes-a-key rule) are unchanged. No behavior change.

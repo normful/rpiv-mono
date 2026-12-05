@@ -16,7 +16,7 @@ export type Op =
 	| { kind: "create"; taskIds: number[] }
 	| { kind: "update"; id: number; fromStatus: TaskStatus; toStatus: TaskStatus; changed: boolean }
 	| { kind: "delete"; id: number; subject: string }
-	| { kind: "list"; statusFilter?: TaskStatus; includeDeleted: boolean }
+	| { kind: "list"; statusFilter?: TaskStatus }
 	| { kind: "get"; task: Task }
 	| { kind: "clear"; count: number }
 	| { kind: "error"; message: string };
@@ -273,7 +273,6 @@ export function applyTaskMutation(state: TaskState, action: TaskAction, params: 
 				state,
 				op: {
 					kind: "list",
-					includeDeleted: params.includeDeleted === true,
 					...(params.status !== undefined ? { statusFilter: params.status } : {}),
 				},
 			};

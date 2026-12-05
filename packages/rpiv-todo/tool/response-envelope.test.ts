@@ -46,7 +46,7 @@ describe("formatContent", () => {
 
 	it("list — 'No tasks' when filtered view is empty", () => {
 		const state = stateWith(t({ id: 1, subject: "x", status: "deleted" }));
-		expect(formatContent({ kind: "list", includeDeleted: false }, state)).toBe("No tasks");
+		expect(formatContent({ kind: "list" }, state)).toBe("No tasks");
 	});
 
 	it("list — joins per-task '[status] #id subject' lines", () => {
@@ -54,9 +54,7 @@ describe("formatContent", () => {
 			t({ id: 1, subject: "a" }),
 			t({ id: 2, subject: "b", status: "in_progress", activeForm: "Building" }),
 		);
-		expect(formatContent({ kind: "list", includeDeleted: false }, state)).toBe(
-			"[pending] #1 a\n[in_progress] #2 b (Building)",
-		);
+		expect(formatContent({ kind: "list" }, state)).toBe("[pending] #1 a\n[in_progress] #2 b (Building)");
 	});
 
 	it("get — multi-line task block with description/blockedBy/owner", () => {
@@ -94,21 +92,17 @@ describe("formatContent", () => {
 			t({ id: 2, subject: "b", status: "in_progress", activeForm: "Working" }),
 			t({ id: 3, subject: "c", status: "completed" }),
 		);
-		expect(formatContent({ kind: "list", includeDeleted: false, statusFilter: "in_progress" }, state)).toBe(
-			"[in_progress] #2 b (Working)",
-		);
+		expect(formatContent({ kind: "list", statusFilter: "in_progress" }, state)).toBe("[in_progress] #2 b (Working)");
 	});
 
-	it("list — includeDeleted=true surfaces tombstoned rows", () => {
+	it("list — statusFilter: deleted surfaces tombstoned rows", () => {
 		const state = stateWith(t({ id: 1, subject: "x", status: "deleted" }));
-		expect(formatContent({ kind: "list", includeDeleted: true }, state)).toBe("[deleted] #1 x");
+		expect(formatContent({ kind: "list", statusFilter: "deleted" }, state)).toBe("[deleted] #1 x");
 	});
 
 	it("list — '⛓ #id,…' suffix appears when task has blockedBy", () => {
 		const state = stateWith(t({ id: 1, subject: "leaf" }), t({ id: 2, subject: "task", blockedBy: [1] }));
-		expect(formatContent({ kind: "list", includeDeleted: false }, state)).toBe(
-			"[pending] #1 leaf\n[pending] #2 task ⛓ #1",
-		);
+		expect(formatContent({ kind: "list" }, state)).toBe("[pending] #1 leaf\n[pending] #2 task ⛓ #1");
 	});
 
 	it("create — defensive fallback when an op.taskIds entry is unknown to state", () => {
@@ -164,6 +158,6 @@ describe("formatContent — control characters in model-controlled fields", () =
 			t({ id: 1, subject: "evil\u001b[31m", status: "in_progress", activeForm: "clear\u001b[2Jing" }),
 		);
 		expect(formatContent({ kind: "create", taskIds: [1] }, state)).toBe("Created #1: evil (pending)");
-		expect(formatContent({ kind: "list", includeDeleted: false }, state)).toBe("[in_progress] #1 evil (clearing)");
+		expect(formatContent({ kind: "list" }, state)).toBe("[in_progress] #1 evil (clearing)");
 	});
 });

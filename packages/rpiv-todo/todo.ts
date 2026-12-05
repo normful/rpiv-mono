@@ -62,7 +62,7 @@ export const DEFAULT_PROMPT_GUIDELINES: string[] = [
 	'Change status with update + id + status: {"action":"update","id":3,"status":"completed"}. An update with no mutable field is rejected.',
 	"Dependencies: blockedBy on create, addBlockedBy / removeBlockedBy on update (additive — do not resend the full array). Cycles are rejected.",
 	"Batch: create takes tasks: [{subject}, …] with no subject; items cannot blockedBy each other — create the prerequisite first.",
-	"list hides deleted tasks unless includeDeleted; status filters to a single status.",
+	"list hides deleted tasks; status: deleted surfaces them, any other status narrows the list.",
 	"Subject: short and imperative (e.g. 'Research existing tool'); description: long-form detail.",
 ];
 
